@@ -1,0 +1,37 @@
+# Документация для пунктов выдачи заказов
+
+paths:
+  /pvz:
+    get:
+      summary: Получить список всех ПВЗ
+      tags: [PVZ]
+      responses:
+        200:
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PVZ'
+
+  /pvz/{id}:
+    get:
+      summary: Получить ПВЗ по ID
+      tags: [PVZ]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID ПВЗ
+      responses:
+        200:
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PVZ'
+        404:
+          description: ПВЗ не найден

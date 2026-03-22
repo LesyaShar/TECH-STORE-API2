@@ -1,0 +1,165 @@
+# Документация для маршрутов клиентов
+
+paths:
+  /customers:
+    get:
+      summary: Получить список клиентов
+      tags: [Customers]
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Номер страницы
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+          description: Количество записей на странице (макс. 20)
+        - in: query
+          name: email
+          schema:
+            type: string
+          description: Фильтр по email
+      responses:
+        200:
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Customer'
+    
+    post:
+      summary: Создать нового клиента
+      tags: [Customers]
+      security:
+        - basicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - phone
+              properties:
+                name:
+                  type: string
+                  example: Иван Петров
+                email:
+                  type: string
+                  format: email
+                  example: ivan@mail.com
+                phone:
+                  type: string
+                  example: '+7(999)123-45-67'
+      responses:
+        201:
+          description: Клиент создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        400:
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        401:
+          description: Не авторизован
+
+  /customers/{id}:
+    get:
+      summary: Получить клиента по ID
+      tags: [Customers]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID клиента
+      responses:
+        200:
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        404:
+          description: Клиент не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    put:
+      summary: Обновить данные клиента
+      tags: [Customers]
+      security:
+        - basicAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID клиента
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Иван Петров
+                email:
+                  type: string
+                  format: email
+                  example: ivan@mail.com
+                phone:
+                  type: string
+                  example: '+7(999)123-45-67'
+      responses:
+        200:
+          description: Клиент обновлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        400:
+          description: Ошибка валидации
+        401:
+          description: Не авторизован
+        404:
+          description: Клиент не найден
+    
+    delete:
+      summary: Удалить клиента
+      tags: [Customers]
+      security:
+        - basicAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID клиента
+      responses:
+        204:
+          description: Клиент удален (нет содержимого)
+        401:
+          description: Не авторизован
+        404:
+          description: Клиент не найден
+        409:
+          description: Нельзя удалить клиента с заказами

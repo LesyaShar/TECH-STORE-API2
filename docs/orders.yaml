@@ -1,0 +1,173 @@
+# Документация для маршрутов заказов
+
+paths:
+  /orders:
+    get:
+      summary: Получить список заказов
+      tags: [Orders]
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Номер страницы
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+          description: Количество записей на странице
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [new, processing, ready_for_pickup, completed, canceled]
+          description: Фильтр по статусу
+        - in: query
+          name: pvzId
+          schema:
+            type: integer
+          description: Фильтр по ID ПВЗ
+      responses:
+        200:
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+    
+    post:
+      summary: Создать новый заказ
+      tags: [Orders]
+      security:
+        - basicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - customerId
+                - pvzId
+                - items
+              properties:
+                customerId:
+                  type: integer
+                  example: 1
+                pvzId:
+                  type: integer
+                  example: 1
+                items:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required:
+                      - productName
+                      - quantity
+                      - price
+                    properties:
+                      productName:
+                        type: string
+                        example: Ноутбук
+                      quantity:
+                        type: integer
+                        example: 1
+                      price:
+                        type: number
+                        example: 50000
+      responses:
+        201:
+          description: Заказ создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        400:
+          description: Ошибка валидации
+
+  /orders/{id}:
+    get:
+      summary: Получить заказ по ID
+      tags: [Orders]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID заказа
+      responses:
+        200:
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        404:
+          description: Заказ не найден
+    
+    put:
+      summary: Обновить заказ
+      tags: [Orders]
+      security:
+        - basicAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID заказа
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [new, processing, ready_for_pickup, completed, canceled]
+                  example: processing
+                pvzId:
+                  type: integer
+                  example: 2
+      responses:
+        200:
+          description: Заказ обновлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        400:
+          description: Ошибка валидации
+        401:
+          description: Не авторизован
+        404:
+          description: Заказ не найден
+    
+    delete:
+      summary: Удалить заказ
+      tags: [Orders]
+      security:
+        - basicAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID заказа
+      responses:
+        204:
+          description: Заказ удален
+        401:
+          description: Не авторизован
+        404:
+          description: Заказ не найден
+        409:
+          description: Нельзя удалить заказ в этом статусе

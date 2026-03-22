@@ -1,0 +1,49 @@
+# Документация для статистики
+
+paths:
+  /stats:
+    get:
+      summary: Получить статистику по заказам
+      tags: [Statistics]
+      security:
+        - basicAuth: []
+      responses:
+        200:
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ordersByStatus:
+                    type: object
+                    example:
+                      new: 5
+                      processing: 3
+                      completed: 10
+                  totalOrders:
+                    type: integer
+                    example: 18
+                  totalRevenue:
+                    type: number
+                    example: 450000
+                  ordersByPvz:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        pvzId:
+                          type: integer
+                        city:
+                          type: string
+                        address:
+                          type: string
+                        orderCount:
+                          type: integer
+                        revenue:
+                          type: number
+                  clientsWithOrders:
+                    type: integer
+                    example: 15
+        401:
+          description: Не авторизован
